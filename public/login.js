@@ -22,8 +22,8 @@ import {
   serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
-// 1. Firebase Configuration from Netroar To Do Web
-
+// 1. Admin Allowlist & Runtime Firebase State
+// Firebase client config is loaded dynamically from /api/firebase-config (env-backed)
 const ADMIN_EMAILS = [
   'princegaming5555@netroar.dev',
   'princegaming5555@gmail.com',
@@ -36,22 +36,33 @@ function isEmailAdmin(email) {
   return ADMIN_EMAILS.includes(clean) || clean.endsWith('@netroar.dev');
 }
 
-// 2. Initialize Firebase SDK
+// 2. Initialize Firebase SDK dynamically
 let app = null;
 let auth = null;
 let db = null;
 let googleProvider = null;
 let firebaseReady = false;
 
-try {
-  app = !getApps().length ? initializeApp(firebaseConfig) : getApps()[0];
-  auth = getAuth(app);
-  db = getFirestore(app);
-  googleProvider = new GoogleAuthProvider();
-  googleProvider.setCustomParameters({ prompt: 'select_account' });
-  firebaseReady = true;
-} catch (err) {
-  console.warn('Firebase initialization warning:', err);
+async function initFirebase() {
+  if (firebaseReady && auth) return true;
+  try {
+    const res = await fetch('/api/firebase-config');
+    if (!res.ok) return false;
+    const data = await res.json();
+    if (!data?.configured || !data?.config?.apiKey) {
+      return false;
+    }
+    app = !getApps().length ? initializeApp(data.config) : getApps()[0];
+    auth = getAuth(app);
+    db = getFirestore(app);
+    googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
+    firebaseReady = true;
+    return true;
+  } catch (err) {
+    console.warn('Firebase initialization warning:', err);
+    return false;
+  }
 }
 
 // 3. Friendly Error Messages
@@ -150,8 +161,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function showAlert(message, type = 'error') {
     if (!alertBanner) return;
+    alertBanner.style.display = '';
     alertBanner.className = `login-alert-banner ${type}`;
-    alertBanner.innerHTML = message;
+    alertBanner.textContent = message;
   }
 
   function hideAlert() {
@@ -305,36 +317,42 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) {}
   }
 
-  // 6. Real-time Firebase Auth State Listener
-  if (firebaseReady && auth) {
-    onAuthStateChanged(auth, async (firebaseUser) => {
-      if (firebaseUser) {
-        const providerId = firebaseUser.providerData?.[0]?.providerId === 'google.com'
-          ? 'Google OAuth 2.0'
-          : 'Firebase Email/Password';
-        renderUserProfile(firebaseUser, providerId);
-      } else {
-        // Check if master passcode session exists
-        const localAdminToken = sessionStorage.getItem('netroar_admin_token') || localStorage.getItem('netroar_admin_token');
-        if (localAdminToken) {
-          try {
-            const res = await fetch('/api/admin/verify-token', {
-              headers: { 'Authorization': `Bearer ${localAdminToken}` }
-            });
-            const data = await res.json();
-            if (data.success && data.valid) {
-              renderUserProfile({
-                uid: 'NETROAR-STUDIO-ADMIN',
-                name: 'Prince Singh',
-                email: 'princegaming5555@gmail.com',
-                isAdmin: true
-              }, 'Studio Master Passcode');
-            }
-          } catch {}
-        }
+  // 6. Real-time Firebase Auth State Listener & Passcode Session Restore
+  async function checkMasterPasscodeSession() {
+    const localAdminToken = sessionStorage.getItem('netroar_admin_token') || localStorage.getItem('netroar_admin_token');
+    if (!localAdminToken) return;
+    try {
+      const res = await fetch('/api/admin/verify-token', {
+        headers: { 'Authorization': `Bearer ${localAdminToken}` }
+      });
+      const data = await res.json();
+      if (data.success && data.valid) {
+        renderUserProfile({
+          uid: 'NETROAR-STUDIO-ADMIN',
+          name: 'Prince Singh',
+          email: 'princegaming5555@gmail.com',
+          isAdmin: true
+        }, 'Studio Master Passcode');
       }
-    });
+    } catch {}
   }
+
+  initFirebase().then((ready) => {
+    if (ready && auth) {
+      onAuthStateChanged(auth, async (firebaseUser) => {
+        if (firebaseUser) {
+          const providerId = firebaseUser.providerData?.[0]?.providerId === 'google.com'
+            ? 'Google OAuth 2.0'
+            : 'Firebase Email/Password';
+          renderUserProfile(firebaseUser, providerId);
+        } else {
+          checkMasterPasscodeSession();
+        }
+      });
+    } else {
+      checkMasterPasscodeSession();
+    }
+  });
 
   // 7. Google Sign-In Handler
   async function handleGoogleAuth(btn) {
@@ -422,6 +440,11 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    if (!firebaseReady || !auth) {
+      showAlert('Firebase authentication is not configured.', 'error');
+      return;
+    }
+
     hideAlert();
     btnSubmit.disabled = true;
     btnSubmit.innerHTML = '<span>Creating Account...</span>';
@@ -450,13 +473,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnSubmit = document.getElementById('btn-forgot-submit');
     if (!email) return;
 
+    if (!firebaseReady || !auth) {
+      showAlert('Firebase authentication is not configured.', 'error');
+      return;
+    }
+
     hideAlert();
     btnSubmit.disabled = true;
     btnSubmit.innerHTML = '<span>Dispatching Reset Link...</span>';
 
     try {
       await sendPasswordResetEmail(auth, email);
-      showAlert(`Password reset link dispatched to <strong>${email}</strong>. Please check your inbox and spam folder.`, 'success');
+      showAlert(`Password reset link dispatched to ${email}. Please check your inbox and spam folder.`, 'success');
       showToast('Reset email dispatched.');
     } catch (err) {
       console.error('Password reset error:', err);

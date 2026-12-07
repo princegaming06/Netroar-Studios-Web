@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <!-- Temporary Under-Construction Redirect -->
+  <meta http-equiv="refresh" content="0; url=under-construction.html">
+  <script>
+    window.location.replace('under-construction.html');
+  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#05080c" id="android-theme-color">
@@ -26,8 +31,14 @@
     (function() {
       try {
         var t = localStorage.getItem('netroar-theme') || localStorage.getItem('netroar_theme');
-        var th = t || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        var ua = navigator.userAgent || '';
+        var pf = navigator.platform || '';
+        var isAndroid = /android/i.test(ua);
+        var isWindows = /windows|win32|win64/i.test(ua) || /win/i.test(pf);
+        var defaultMode = isAndroid ? 'light' : 'dark';
+        var th = t || defaultMode;
         document.documentElement.setAttribute('data-theme', th);
+        document.documentElement.setAttribute('data-os', isAndroid ? 'android' : (isWindows ? 'windows' : 'desktop'));
         var metaTheme = document.getElementById('android-theme-color');
         if (metaTheme) metaTheme.setAttribute('content', th === 'light' ? '#f5f7fb' : '#05080c');
         var fav = localStorage.getItem('netroar_site_favicon');
@@ -63,7 +74,7 @@
   }
   </script>
 </head>
-<body>
+<body class="has-telemetry-ticker">
 
   <!-- High-Tech Cyber-Acrylic Web Skeleton Preloader (Seamless Boot Transition) -->
   <div class="web-skeleton-screen" id="web-skeleton-screen" aria-hidden="true">
@@ -129,28 +140,11 @@
         </ul>
       </nav>
 
-      <!-- Utility Cluster: Dedicated Apps Page, Theme Toggle, & Mobile Menu -->
+      <!-- Utility Cluster: Theme Toggle -->
       <div class="header-utility-cluster">
         <button class="theme-toggle-pill" id="theme-toggle-btn" aria-label="Toggle Light / Dark Cyber Theme" title="Toggle Light / Dark Mode">
-          <span class="theme-toggle-icon">🌙</span>
+          <span class="theme-toggle-icon"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
           <span class="theme-toggle-label">DARK</span>
-        </button>
-
-        <a href="/apps" class="apps-nav-pill" title="Explore Netroar Apps Showcase">
-          <svg class="apps-icon-svg" viewBox="0 0 16 16" fill="none" stroke="currentColor">
-            <rect x="2" y="2" width="4.5" height="4.5" rx="1" stroke-width="1.5" />
-            <rect x="9.5" y="2" width="4.5" height="4.5" rx="1" stroke-width="1.5" />
-            <rect x="2" y="9.5" width="4.5" height="4.5" rx="1" stroke-width="1.5" />
-            <rect x="9.5" y="9.5" width="4.5" height="4.5" rx="1" stroke-width="1.5" />
-          </svg>
-          <span>APPS</span>
-          <span class="page-arrow">↗</span>
-        </a>
-
-        <!-- Mobile Drawer Trigger (Android / Small Screens) -->
-        <button class="mobile-menu-trigger" id="mobile-menu-btn" aria-label="Open Navigation Menu" aria-expanded="false">
-          <span class="menu-bar"></span>
-          <span class="menu-bar"></span>
         </button>
       </div>
     </div>
@@ -169,12 +163,12 @@
 
     <nav class="mobile-drawer-nav">
       <ul class="mobile-nav-list">
-        <li><a href="/" class="mobile-nav-link active"><span>🏠</span><span>HOME</span></a></li>
-        <li><a href="/apps" class="mobile-nav-link"><span>🚀</span><span>STUDIO APPS</span><span class="mobile-link-badge">POPULAR</span></a></li>
-        <li><a href="/#philosophy" class="mobile-nav-link"><span>🧬</span><span>PHILOSOPHY</span></a></li>
-        <li><a href="/#chronicles" class="mobile-nav-link"><span>📰</span><span>NEWSWIRE</span></a></li>
-        <li><a href="/#about" class="mobile-nav-link"><span>🪐</span><span>ABOUT NETROAR</span></a></li>
-        <li><a href="/login" class="mobile-nav-link"><span>⚡</span><span>PILOT / ADMIN PORTAL</span></a></li>
+        <li><a href="/" class="mobile-nav-link active"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span><span>HOME</span></a></li>
+        <li><a href="/apps" class="mobile-nav-link"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></span><span>STUDIO APPS</span><span class="mobile-link-badge">POPULAR</span></a></li>
+        <li><a href="/#philosophy" class="mobile-nav-link"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></span><span>PHILOSOPHY</span></a></li>
+        <li><a href="/#chronicles" class="mobile-nav-link"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1m2 13a2 2 0 0 1-2-2V7m2 13a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"></path></svg></span><span>NEWSWIRE</span></a></li>
+        <li><a href="/#about" class="mobile-nav-link"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg></span><span>ABOUT NETROAR</span></a></li>
+        <li><a href="/login" class="mobile-nav-link"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></span><span>ACCOUNTS / ADMIN PORTAL</span></a></li>
       </ul>
     </nav>
 
@@ -182,7 +176,7 @@
       <div class="mobile-drawer-theme-row">
         <span class="mobile-theme-label">Cyber Appearance:</span>
         <button class="theme-toggle-pill" id="mobile-theme-toggle-btn" aria-label="Toggle Appearance">
-          <span class="theme-toggle-icon">🌙</span>
+          <span class="theme-toggle-icon"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
           <span class="theme-toggle-label">DARK</span>
         </button>
       </div>
@@ -218,6 +212,40 @@
           <a href="#philosophy" class="btn-hyper-glass">
             <span>OUR PHILOSOPHY ❯</span>
           </a>
+        </div>
+
+        <!-- Mobile Quick-Stats Strip (High-Tech Metric Chips) -->
+        <div class="mobile-quick-stats-strip" aria-label="Ecosystem Highlights">
+          <div class="mquick-stat-chip">
+            <span class="stat-icon">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </span>
+            <span>4.9 / 5.0 RATING</span>
+          </div>
+          <div class="mquick-stat-chip">
+            <span class="stat-icon">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" stroke="none"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </span>
+            <span>100% OFFLINE-FIRST</span>
+          </div>
+          <div class="mquick-stat-chip">
+            <span class="stat-icon">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+            </span>
+            <span>REAL-TIME CLOUD SYNC</span>
+          </div>
+          <div class="mquick-stat-chip">
+            <span class="stat-icon">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <span>ZERO DATA TRACKING</span>
+          </div>
+          <div class="mquick-stat-chip">
+            <span class="stat-icon">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
+            </span>
+            <span>100% FREE FOREVER</span>
+          </div>
         </div>
       </div>
     </section>
@@ -275,7 +303,9 @@
         <!-- Feature Capabilities Quad -->
         <div class="popular-feature-quad">
           <div class="popular-quad-card">
-            <span class="popular-quad-icon">⚡</span>
+            <span class="popular-quad-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </span>
             <div class="popular-quad-content">
               <div class="popular-quad-title">Cyber-Acrylic Windows Client</div>
               <p class="popular-quad-desc">Ultra-responsive blur aesthetics with system-level global hotkey summon (Shift+Esc) for immediate, zero-friction task capture.</p>
@@ -283,7 +313,9 @@
           </div>
 
           <div class="popular-quad-card">
-            <span class="popular-quad-icon">🎮</span>
+            <span class="popular-quad-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15.5" cy="10.5" r="1" fill="currentColor"/><circle cx="17.5" cy="13.5" r="1" fill="currentColor"/></svg>
+            </span>
             <div class="popular-quad-content">
               <div class="popular-quad-title">RPG Gamification Engine</div>
               <p class="popular-quad-desc">Level up your productivity tier, earn milestone XP, unlock focus streaks, and maintain immutable task accountability.</p>
@@ -291,7 +323,9 @@
           </div>
 
           <div class="popular-quad-card">
-            <span class="popular-quad-icon">☁️</span>
+            <span class="popular-quad-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+            </span>
             <div class="popular-quad-content">
               <div class="popular-quad-title">Real-Time Cloud Sync</div>
               <p class="popular-quad-desc">Instant bi-directional state synchronization powered by Cloud Firestore between your Windows workstation and Android companion.</p>
@@ -299,12 +333,30 @@
           </div>
 
           <div class="popular-quad-card">
-            <span class="popular-quad-icon">🛡️</span>
+            <span class="popular-quad-icon">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
             <div class="popular-quad-content">
               <div class="popular-quad-title">100% Free &amp; Offline-First</div>
               <p class="popular-quad-desc">Encrypted local storage with zero tracking: sophisticated engineering combined with clean, understandable design.</p>
             </div>
           </div>
+        </div>
+
+        <!-- Platform Segmented Switcher (Windows PC vs Android Mobile) -->
+        <div class="mobile-platform-switcher" id="mobile-platform-switcher" role="tablist" aria-label="Platform Screenshots Filter">
+          <button class="platform-segment-btn active" id="btn-platform-windows" role="tab" aria-selected="true" data-platform="windows">
+            <span class="platform-icon">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </span>
+            <span>Windows Desktop</span>
+          </button>
+          <button class="platform-segment-btn" id="btn-platform-android" role="tab" aria-selected="false" data-platform="android">
+            <span class="platform-icon">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18" stroke-width="2.5"/></svg>
+            </span>
+            <span>Android Companion</span>
+          </button>
         </div>
 
         <!-- Interactive Media Showcase Bay -->
@@ -340,6 +392,40 @@
               01 / 14
             </div>
           </div>
+        </div>
+
+        <!-- Mobile Direct Download Action Bar -->
+        <div class="mobile-download-action-bar" aria-label="Direct Download Links">
+          <a href="https://netroar-to-do.onrender.com/downloads/windows/Netroar-To-Do-Setup.exe" class="mobile-dl-btn dl-win" target="_blank" download title="Download Windows Client Setup (.exe)">
+            <span class="dl-icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </span>
+            <span class="dl-text">
+              <strong class="dl-name">Download Windows Client</strong>
+              <small class="dl-sub">Direct Setup .exe · Shift+Esc Global Hotkey</small>
+            </span>
+            <span class="dl-arrow">↓</span>
+          </a>
+          <a href="https://netroar-to-do.onrender.com/downloads/apks/netroar-to-do-latest.apk" class="mobile-dl-btn dl-apk" target="_blank" download title="Download Android Companion APK (.apk)">
+            <span class="dl-icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18" stroke-width="2.5"/></svg>
+            </span>
+            <span class="dl-text">
+              <strong class="dl-name">Download Android Companion</strong>
+              <small class="dl-sub">Direct APK Package · Real-Time Cloud Sync</small>
+            </span>
+            <span class="dl-arrow">↓</span>
+          </a>
+          <a href="https://netroar-to-do.onrender.com" class="mobile-dl-btn dl-web" target="_blank" title="Launch Official Web App">
+            <span class="dl-icon">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </span>
+            <span class="dl-text">
+              <strong class="dl-name">Launch Official Web App</strong>
+              <small class="dl-sub">Browser Edition · Zero-Install Instant Access</small>
+            </span>
+            <span class="dl-arrow">↗</span>
+          </a>
         </div>
       </div>
     </section>
@@ -606,6 +692,31 @@
       <polyline points="18 15 12 9 6 15"></polyline>
     </svg>
   </button>
+
+  <!-- Modern Mobile Bottom Navigation Dock (App-Like Ergonomic Thumb Navigation) -->
+  <nav class="mobile-bottom-app-bar" id="mobile-bottom-app-bar" aria-label="Mobile Bottom Navigation">
+    <a href="/" class="mobile-bar-item active" id="mbar-home">
+      <span class="mbar-icon">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      </span>
+      <span class="mbar-label">Home</span>
+      <span class="mbar-active-dot"></span>
+    </a>
+    <a href="/apps" class="mobile-bar-item" id="mbar-apps">
+      <span class="mbar-icon">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+      </span>
+      <span class="mbar-label">Apps</span>
+      <span class="mbar-active-dot"></span>
+    </a>
+    <a href="/login" class="mobile-bar-item" id="mbar-accounts">
+      <span class="mbar-icon">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      </span>
+      <span class="mbar-label">Accounts</span>
+      <span class="mbar-active-dot"></span>
+    </a>
+  </nav>
 
   <!-- Quantum Aero-Spatial Engine -->
   <script src="/quantum-engine.js"></script>

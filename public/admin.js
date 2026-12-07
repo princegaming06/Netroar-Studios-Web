@@ -82,7 +82,15 @@ function escapeHtml(str) {
 
 // Theme & Cyber Visual Engine
 function initTheme() {
-  const savedTheme = localStorage.getItem('netroar_theme') || 'dark';
+  const ua = navigator.userAgent || '';
+  const pf = navigator.platform || '';
+  const isAndroid = /android/i.test(ua);
+  const isWindows = /windows|win32|win64/i.test(ua) || /win/i.test(pf);
+  if (!document.documentElement.getAttribute('data-os')) {
+    document.documentElement.setAttribute('data-os', isAndroid ? 'android' : (isWindows ? 'windows' : 'desktop'));
+  }
+  const defaultMode = isAndroid ? 'light' : 'dark';
+  const savedTheme = localStorage.getItem('netroar-theme') || localStorage.getItem('netroar_theme') || defaultMode;
   applyTheme(savedTheme);
 
   const handleToggle = () => {
@@ -136,7 +144,11 @@ function applyTheme(theme) {
     if (!t) return;
     const icon = t.querySelector('.theme-toggle-icon');
     const label = t.querySelector('.theme-toggle-label');
-    if (icon) icon.textContent = theme === 'light' ? '☀️' : '🌙';
+    if (icon) {
+      icon.innerHTML = theme === 'light'
+        ? '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    }
     if (label) label.textContent = theme === 'light' ? 'LIGHT' : 'DARK';
   });
 
@@ -173,7 +185,7 @@ function applyAccentColor(hex, notify = true) {
 window.lockStudioSession = function() {
   adminToken = null;
   sessionStorage.removeItem('netroar_admin_token');
-  showToast('🔒 Studio Suite Locked. Passcode required to re-authenticate.');
+  showToast('Studio Suite Locked. Passcode required to re-authenticate.');
   showLogin();
 };
 
@@ -415,7 +427,7 @@ function renderAdminAppsTable(apps) {
   if (!apps || apps.length === 0) {
     appsTableContainer.innerHTML = `
       <div style="text-align: center; padding: 48px 20px; color: var(--text-secondary);">
-        <div style="font-size: 2.2rem; margin-bottom: 12px; opacity: 0.8;">📦</div>
+        <div style="margin-bottom: 12px; opacity: 0.8; color: var(--neon-mint); display: flex; justify-content: center;"><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg></div>
         <p style="font-size: 1.1rem; font-weight: 700; color: #ffffff; margin-bottom: 8px;">No software matching current criteria.</p>
         <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;">Try clearing filters or add a new application to the catalog.</p>
         <button class="btn-primary" onclick="openCreateModal()">

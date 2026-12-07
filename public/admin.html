@@ -19,8 +19,14 @@
     (function() {
       try {
         var t = localStorage.getItem('netroar-theme') || localStorage.getItem('netroar_theme');
-        var th = t || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        var ua = navigator.userAgent || '';
+        var pf = navigator.platform || '';
+        var isAndroid = /android/i.test(ua);
+        var isWindows = /windows|win32|win64/i.test(ua) || /win/i.test(pf);
+        var defaultMode = isAndroid ? 'light' : 'dark';
+        var th = t || defaultMode;
         document.documentElement.setAttribute('data-theme', th);
+        document.documentElement.setAttribute('data-os', isAndroid ? 'android' : (isWindows ? 'windows' : 'desktop'));
         var metaTheme = document.getElementById('android-theme-color');
         if (metaTheme) metaTheme.setAttribute('content', th === 'light' ? '#f5f7fb' : '#05080c');
         var fav = localStorage.getItem('netroar_site_favicon');
@@ -37,7 +43,7 @@
   <!-- Stylesheet -->
   <link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body class="has-telemetry-ticker">
 
   <!-- High-Tech Cyber-Acrylic Web Skeleton Preloader (Seamless Boot Transition) -->
   <div class="web-skeleton-screen" id="web-skeleton-screen" aria-hidden="true">
@@ -86,7 +92,7 @@
       </a>
 
       <button id="theme-toggle" class="theme-toggle-pill" aria-label="Toggle Theme Mode" title="Toggle Light / Dark Cyber Theme" style="position: absolute; top: 20px; right: 24px; z-index: 20; height: 36px;">
-        <span class="theme-toggle-icon" id="theme-toggle-icon">🌙</span>
+        <span class="theme-toggle-icon" id="theme-toggle-icon"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
         <span class="theme-toggle-label" id="theme-toggle-label">DARK</span>
       </button>
 
@@ -131,7 +137,7 @@
         <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border-glass);">
           <a href="/login" class="btn-secondary" style="width: 100%; justify-content: center; font-size: 0.85rem; text-decoration: none;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-            <span>Sign in via Pilot Account</span>
+            <span>Sign in via Account</span>
           </a>
         </div>
       </div>
@@ -163,13 +169,14 @@
         <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
           <!-- Public Website Link -->
           <a href="/" class="btn-card-outline" style="height: 38px; padding: 0 14px; font-size: 0.82rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;" title="View Public Website">
-            <span>🌐 View Site</span>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span>View Site</span>
             <span style="font-size: 0.75rem;">↗</span>
           </a>
 
           <!-- Dashboard Theme Toggle -->
           <button id="theme-toggle-dash" class="theme-toggle-pill" aria-label="Toggle Theme Mode" title="Toggle Light / Dark Cyber Theme" style="height: 38px;">
-            <span class="theme-toggle-icon">🌙</span>
+            <span class="theme-toggle-icon"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
             <span class="theme-toggle-label">DARK</span>
           </button>
 
@@ -211,7 +218,7 @@
         <div class="admin-kpi-card">
           <div class="admin-kpi-header">
             <span class="admin-kpi-label">TOTAL SOFTWARE</span>
-            <span class="admin-kpi-icon">📦</span>
+            <span class="admin-kpi-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg></span>
           </div>
           <div class="admin-kpi-value" id="kpi-total-apps">0</div>
           <div class="admin-kpi-sub" id="kpi-apps-sub">0 Live · 0 Beta</div>
@@ -219,7 +226,7 @@
         <div class="admin-kpi-card">
           <div class="admin-kpi-header">
             <span class="admin-kpi-label">FEATURED SPOTLIGHT</span>
-            <span class="admin-kpi-icon" style="color: #facc15;">★</span>
+            <span class="admin-kpi-icon" style="color: #facc15;"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
           </div>
           <div class="admin-kpi-value" id="kpi-featured-apps">0</div>
           <div class="admin-kpi-sub">Front Page Showcase</div>
@@ -227,7 +234,7 @@
         <div class="admin-kpi-card">
           <div class="admin-kpi-header">
             <span class="admin-kpi-label">MERCHANT SYNC</span>
-            <span class="admin-kpi-icon">⚡</span>
+            <span class="admin-kpi-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
           </div>
           <div class="admin-kpi-value" style="font-size: 1.5rem; color: var(--neon-mint); display: flex; align-items: center; gap: 8px;">
             <span class="status-dot-pulse"></span> ONLINE
@@ -237,7 +244,7 @@
         <div class="admin-kpi-card">
           <div class="admin-kpi-header">
             <span class="admin-kpi-label">DATA STORAGE</span>
-            <span class="admin-kpi-icon">🛡️</span>
+            <span class="admin-kpi-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
           </div>
           <div class="admin-kpi-value" style="font-size: 1.5rem; color: #60a5fa; display: flex; align-items: center; gap: 8px;">
             SYNCHRONIZED
@@ -268,7 +275,7 @@
             <button class="admin-filter-pill active" data-filter="all">All Software (<span id="filter-count-all">0</span>)</button>
             <button class="admin-filter-pill" data-filter="live">Live / Production (<span id="filter-count-live">0</span>)</button>
             <button class="admin-filter-pill" data-filter="beta">Beta Testing (<span id="filter-count-beta">0</span>)</button>
-            <button class="admin-filter-pill" data-filter="featured">Featured ★ (<span id="filter-count-featured">0</span>)</button>
+            <button class="admin-filter-pill" data-filter="featured">Featured (<span id="filter-count-featured">0</span>)</button>
           </div>
 
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 14px;">
@@ -319,7 +326,7 @@
           <div class="logo-size-adjuster-box">
             <div class="logo-adjuster-header">
               <span class="logo-adjuster-title">
-                <span>📐 Header Logo Display Scale</span>
+                <span>Header Logo Display Scale</span>
               </span>
               <span class="logo-adjuster-val-badge" id="logo-adjuster-val-badge">100%</span>
             </div>
@@ -345,7 +352,7 @@
               <div class="branding-logo-box">
                 <div class="branding-logo-box-head">
                   <span class="branding-theme-tag light">
-                    ☀️ Light Mode Logo
+                    Light Mode Logo
                   </span>
                   <span class="branding-status-chip" id="status-chip-light">
                     Standby
@@ -379,10 +386,10 @@
 
                 <div class="branding-card-footer">
                   <button type="button" class="btn-card-outline" id="btn-edit-light-logo" style="height: 32px; padding: 0 12px; font-size: 0.78rem;">
-                    ✏️ Edit
+                    Edit
                   </button>
                   <button type="button" class="btn-card-outline" id="btn-reset-light-logo" style="height: 32px; padding: 0 12px; font-size: 0.78rem;">
-                    🔄 Reset
+                    Reset
                   </button>
                 </div>
               </div>
@@ -391,7 +398,7 @@
               <div class="branding-logo-box">
                 <div class="branding-logo-box-head">
                   <span class="branding-theme-tag dark">
-                    🌙 Dark Mode Logo
+                    Dark Mode Logo
                   </span>
                   <span class="branding-status-chip active" id="status-chip-dark">
                     ● Displaying Now
@@ -425,10 +432,10 @@
 
                 <div class="branding-card-footer">
                   <button type="button" class="btn-card-outline" id="btn-edit-dark-logo" style="height: 32px; padding: 0 12px; font-size: 0.78rem;">
-                    ✏️ Edit
+                    Edit
                   </button>
                   <button type="button" class="btn-card-outline" id="btn-reset-dark-logo" style="height: 32px; padding: 0 12px; font-size: 0.78rem;">
-                    🔄 Reset
+                    Reset
                   </button>
                 </div>
               </div>
@@ -437,7 +444,7 @@
               <div class="branding-logo-box">
                 <div class="branding-logo-box-head">
                   <span class="branding-theme-tag favicon">
-                    🌐 Website Favicon
+                    Website Favicon
                   </span>
                   <span class="branding-status-chip">
                     Tabs &amp; Bookmarks
@@ -468,7 +475,7 @@
                   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                     <label class="form-label" for="setting-favicon" style="font-size: 0.78rem; margin-bottom: 0;">Favicon URL / Path</label>
                     <button type="button" class="feed-copy-btn" id="btn-sync-logo-to-favicon" style="padding: 1px 8px; font-size: 0.72rem;">
-                      ⚡ Sync Dark Logo
+                      Sync Dark Logo
                     </button>
                   </div>
                   <input type="text" id="setting-favicon" class="form-control" style="font-size: 0.8rem; padding: 7px 10px;" placeholder="/favicon.png or https://">
@@ -486,10 +493,10 @@
 
                 <div class="branding-card-footer">
                   <button type="button" class="btn-card-outline" id="btn-edit-favicon" style="height: 32px; padding: 0 12px; font-size: 0.78rem;">
-                    ✏️ Edit
+                    Edit
                   </button>
                   <button type="button" class="btn-card-outline" id="btn-reset-favicon" style="height: 32px; padding: 0 12px; font-size: 0.78rem;">
-                    🔄 Reset
+                    Reset
                   </button>
                 </div>
               </div>
@@ -635,7 +642,7 @@
             <div style="padding: 18px 22px; background: rgba(239, 68, 68, 0.06); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px;">
               <div>
                 <div style="font-weight: 800; color: var(--text-primary); font-size: 0.98rem; display: flex; align-items: center; gap: 8px;">
-                  <span>🔒 Lock Studio Session</span>
+                  <span>Lock Studio Session</span>
                 </div>
                 <div style="font-size: 0.84rem; color: var(--text-secondary); margin-top: 4px;">
                   Instantly revoke the current session token and lock this terminal. (Shortcut: <kbd style="background: rgba(255,255,255,0.08); padding: 2px 7px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.78rem;">Alt + L</kbd>)
@@ -660,7 +667,7 @@
                 Google Merchant Center Feeds
               </h3>
               <button class="feed-copy-btn" id="btn-validate-feed-live" title="Test feed XML in real time">
-                <span>⚡ Test Feed XML</span>
+                <span>Test Feed XML</span>
               </button>
             </div>
             <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; margin-bottom: 20px;">
@@ -674,7 +681,7 @@
               <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 14px 16px;">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
                   <div style="display: flex; align-items: center; gap: 10px;">
-                    <span style="font-size: 1.3rem;">📄</span>
+                    <span style="display: flex; align-items: center; color: var(--neon-mint);"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg></span>
                     <div>
                       <div style="font-weight: 700; color: #ffffff;">Google Merchant XML Feed (RSS 2.0)</div>
                       <div style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono);">/feed/products.xml</div>
@@ -687,7 +694,7 @@
                     Open Feed ↗
                   </a>
                   <button class="feed-copy-btn" onclick="copyFeedUrl('/feed/products.xml', this)">
-                    <span>📋 Copy Full URL</span>
+                    <span>Copy Full URL</span>
                   </button>
                 </div>
               </div>
@@ -696,7 +703,7 @@
               <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 14px 16px;">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
                   <div style="display: flex; align-items: center; gap: 10px;">
-                    <span style="font-size: 1.3rem;">⚡</span>
+                    <span style="display: flex; align-items: center; color: #f59e0b;"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
                     <div>
                       <div style="font-weight: 700; color: #ffffff;">Structured JSON Feed</div>
                       <div style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono);">/feed/products.json</div>
@@ -709,7 +716,7 @@
                     Open JSON ↗
                   </a>
                   <button class="feed-copy-btn" onclick="copyFeedUrl('/feed/products.json', this)">
-                    <span>📋 Copy Full URL</span>
+                    <span>Copy Full URL</span>
                   </button>
                 </div>
               </div>
@@ -718,7 +725,7 @@
               <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 14px 16px;">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
                   <div style="display: flex; align-items: center; gap: 10px;">
-                    <span style="font-size: 1.3rem;">🗺️</span>
+                    <span style="display: flex; align-items: center; color: #60a5fa;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
                     <div>
                       <div style="font-weight: 700; color: #ffffff;">Googlebot XML Sitemap</div>
                       <div style="font-size: 0.8rem; color: var(--text-muted); font-family: var(--font-mono);">/sitemap.xml</div>
@@ -731,7 +738,7 @@
                     Open Sitemap ↗
                   </a>
                   <button class="feed-copy-btn" onclick="copyFeedUrl('/sitemap.xml', this)">
-                    <span>📋 Copy Full URL</span>
+                    <span>Copy Full URL</span>
                   </button>
                 </div>
               </div>
@@ -825,12 +832,12 @@
         <div class="form-group">
           <label class="form-label">Supported Platforms</label>
           <div class="checkbox-group">
-            <label class="checkbox-label"><input type="checkbox" name="platform" value="Web" checked> Web 🌐</label>
-            <label class="checkbox-label"><input type="checkbox" name="platform" value="Windows" checked> Windows 🪟</label>
-            <label class="checkbox-label"><input type="checkbox" name="platform" value="Android" checked> Android 🤖</label>
-            <label class="checkbox-label"><input type="checkbox" name="platform" value="iOS"> iOS 🍎</label>
-            <label class="checkbox-label"><input type="checkbox" name="platform" value="macOS"> macOS 💻</label>
-            <label class="checkbox-label"><input type="checkbox" name="platform" value="Linux"> Linux 🐧</label>
+            <label class="checkbox-label"><input type="checkbox" name="platform" value="Web" checked> Web</label>
+            <label class="checkbox-label"><input type="checkbox" name="platform" value="Windows" checked> Windows</label>
+            <label class="checkbox-label"><input type="checkbox" name="platform" value="Android" checked> Android</label>
+            <label class="checkbox-label"><input type="checkbox" name="platform" value="iOS"> iOS</label>
+            <label class="checkbox-label"><input type="checkbox" name="platform" value="macOS"> macOS</label>
+            <label class="checkbox-label"><input type="checkbox" name="platform" value="Linux"> Linux</label>
           </div>
         </div>
 
@@ -987,10 +994,10 @@
           <!-- Position Reset -->
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px;">
             <button type="button" class="feed-copy-btn" id="btn-editor-center-pos" style="font-size: 0.74rem;">
-              🎯 Center Position
+              Center Position
             </button>
             <button type="button" class="feed-copy-btn" id="btn-editor-reset-transforms" style="font-size: 0.74rem;">
-              ↺ Reset Transforms
+              Reset Transforms
             </button>
           </div>
 
@@ -1027,6 +1034,31 @@
       <polyline points="18 15 12 9 6 15"></polyline>
     </svg>
   </button>
+
+  <!-- Modern Mobile Bottom Navigation Dock (App-Like Ergonomic Thumb Navigation) -->
+  <nav class="mobile-bottom-app-bar" id="mobile-bottom-app-bar" aria-label="Mobile Bottom Navigation">
+    <a href="/" class="mobile-bar-item" id="mbar-home">
+      <span class="mbar-icon">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+      </span>
+      <span class="mbar-label">Home</span>
+      <span class="mbar-active-dot"></span>
+    </a>
+    <a href="/apps" class="mobile-bar-item" id="mbar-apps">
+      <span class="mbar-icon">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+      </span>
+      <span class="mbar-label">Apps</span>
+      <span class="mbar-active-dot"></span>
+    </a>
+    <a href="/login" class="mobile-bar-item active" id="mbar-accounts">
+      <span class="mbar-icon">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+      </span>
+      <span class="mbar-label">Accounts</span>
+      <span class="mbar-active-dot"></span>
+    </a>
+  </nav>
 
   <!-- Quantum Aero-Spatial Engine & Admin Controller -->
   <script src="/quantum-engine.js"></script>

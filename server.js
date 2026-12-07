@@ -56,8 +56,8 @@ const DEFAULT_SETTINGS = {
     youtube: "https://youtube.com/@princegaming"
   },
   stats: {
-    totalProjects: "12+",
-    activeUsers: "15K+",
+    totalProjects: "1",
+    activeUsers: "15",
     targetPlatforms: "Windows · Android · Web",
     satisfactionRate: "99.4%"
   },
@@ -442,6 +442,26 @@ const server = http.createServer(async (req, res) => {
     // Exclude admin passcode from public view
     const { adminPasscode, ...publicSettings } = settings;
     return sendJson(res, 200, { success: true, settings: publicSettings });
+  }
+
+  if (req.method === 'GET' && pathname === '/api/firebase-config') {
+    const apiKey = process.env.FIREBASE_API_KEY || '';
+    if (!apiKey) {
+      return sendJson(res, 200, { success: true, configured: false, config: null });
+    }
+    return sendJson(res, 200, {
+      success: true,
+      configured: true,
+      config: {
+        apiKey,
+        authDomain: process.env.FIREBASE_AUTH_DOMAIN || 'netroar-to-do-web.firebaseapp.com',
+        projectId: process.env.FIREBASE_PROJECT_ID || 'netroar-to-do-web',
+        storageBucket: process.env.FIREBASE_STORAGE_BUCKET || 'netroar-to-do-web.firebasestorage.app',
+        messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID || '92413755790',
+        appId: process.env.FIREBASE_APP_ID || '1:92413755790:web:c50f156fc1bd1ad27d24df',
+        measurementId: process.env.FIREBASE_MEASUREMENT_ID || ''
+      }
+    });
   }
 
   // Google Merchant Center XML feed endpoint
@@ -846,6 +866,9 @@ Sitemap: https://${host}/sitemap.xml
 
   let safePath = path.normalize(decodedPath);
   if (safePath === '/' || safePath === '\\') safePath = '/index.html';
+  if (safePath === '/under-construction' || safePath === '\\under-construction' || safePath === '/under-construction/' || safePath === '\\under-construction\\') {
+    safePath = '/under-construction.html';
+  }
   if (safePath === '/admin' || safePath === '\\admin' || safePath === '/admin/' || safePath === '\\admin\\') {
     safePath = '/admin.html';
   }

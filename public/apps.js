@@ -84,19 +84,11 @@ function buildMixedScreenshots(app) {
   }));
 
   if (isAndroid) {
-    // Prioritize Android mobile screens for mobile visitors
-    screenshotList = [...droidScreens, ...winScreens];
-  } else if (isWindows) {
-    // Prioritize Windows desktop screens for Windows visitors
-    screenshotList = [...winScreens, ...droidScreens];
+    // Strictly isolate Android Companion screenshots only
+    screenshotList = droidScreens.length > 0 ? [...droidScreens] : [...winScreens];
   } else {
-    // Mixed interleave
-    screenshotList = [];
-    const max = Math.max(winScreens.length, droidScreens.length);
-    for (let i = 0; i < max; i++) {
-      if (winScreens[i]) screenshotList.push(winScreens[i]);
-      if (droidScreens[i]) screenshotList.push(droidScreens[i]);
-    }
+    // Strictly isolate Windows Desktop screenshots only
+    screenshotList = winScreens.length > 0 ? [...winScreens] : [...droidScreens];
   }
 
   // Fallback if empty

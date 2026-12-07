@@ -136,10 +136,10 @@ function renderFlagshipCard() {
   if (!flagshipApp) return;
 
   const app = flagshipApp;
-  const detectedLabel = userDetectedOS === 'windows' ? 'Detected: Windows PC 🪟' :
-                        userDetectedOS === 'android' ? 'Detected: Android Mobile 🤖' :
-                        userDetectedOS === 'ios' ? 'Detected: Apple iOS 🍎' :
-                        userDetectedOS === 'mac' ? 'Detected: macOS 💻' : 'Detected: Web Client 🌐';
+  const detectedLabel = userDetectedOS === 'windows' ? 'Detected: Windows PC' :
+                        userDetectedOS === 'android' ? 'Detected: Android Mobile' :
+                        userDetectedOS === 'ios' ? 'Detected: Apple iOS' :
+                        userDetectedOS === 'mac' ? 'Detected: macOS' : 'Detected: Web Client';
 
   // Primary action button tailored to detected device
   let primaryCtaHtml = '';
@@ -248,10 +248,10 @@ function renderFlagshipCard() {
 
         <div class="flagship-pills-row">
           <span class="flagship-pill detected-device">${detectedLabel}</span>
-          <span class="flagship-pill platform-win">🪟 Windows 10/11 (v${safeAppVersion})</span>
-          <span class="flagship-pill platform-droid">🤖 Android 8.0+ (APK)</span>
-          <span class="flagship-pill platform-web">🌐 Web Cloud Sync</span>
-          <span class="flagship-pill" style="color: #fff;">💎 100% Free & Open</span>
+          <span class="flagship-pill platform-win">Windows 10/11 (v${safeAppVersion})</span>
+          <span class="flagship-pill platform-droid">Android 8.0+ (APK)</span>
+          <span class="flagship-pill platform-web">Web Cloud Sync</span>
+          <span class="flagship-pill" style="color: #fff;">100% Free &amp; Open</span>
         </div>
 
         <div class="flagship-actions-row">
@@ -270,18 +270,18 @@ function renderFlagshipCard() {
         <div class="media-control-bar">
           <div class="device-switcher-group">
             <button class="device-switch-btn ${currentDeviceView === 'windows' ? 'active' : ''}" data-view="windows">
-              🪟 Windows Desktop (${(app.screenshots?.windows || []).length})
+              Windows Desktop (${(app.screenshots?.windows || []).length})
             </button>
             <button class="device-switch-btn ${currentDeviceView === 'android' ? 'active' : ''}" data-view="android">
-              🤖 Android Mobile (${(app.screenshots?.android || []).length})
+              Android Mobile (${(app.screenshots?.android || []).length})
             </button>
             <button class="device-switch-btn ${currentDeviceView === 'mixed' ? 'active' : ''}" data-view="mixed">
-              ✨ Mixed Showcase (${(app.screenshots?.windows || []).length + (app.screenshots?.android || []).length})
+              All Screenshots (${(app.screenshots?.windows || []).length + (app.screenshots?.android || []).length})
             </button>
           </div>
 
           <div class="media-caption-info">
-            <span>Click any image to zoom in full HD 🔍</span>
+            <span>Click any image to zoom in full HD</span>
           </div>
         </div>
 

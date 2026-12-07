@@ -270,7 +270,7 @@ function syncBottomAuthDock(user) {
     }
 
     if (kicker) {
-      kicker.textContent = user.isAdmin ? 'FOUNDER // ADMIN' : 'PILOT // ONLINE';
+      kicker.textContent = user.isAdmin ? 'FOUNDER // ADMIN' : 'ACCOUNT // ONLINE';
     }
 
     if (label) {
@@ -373,40 +373,38 @@ function initBottomAuthDock() {
     }
   });
 
-  // Background Firebase auth listener if connected
+  // Background Firebase auth listener if configured on server
   if (typeof window !== 'undefined' && window.location.protocol !== 'file:') {
-    import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js').then(({ initializeApp, getApps }) => {
-      import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js').then(({ getAuth, onAuthStateChanged }) => {
-        const firebaseConfig = {
-          apiKey: "AIzaSyD4l_2GeTiD0DsZOAI0EOjjmwglX93GzZA",
-          authDomain: "netroar-to-do-web.firebaseapp.com",
-          projectId: "netroar-to-do-web",
-          storageBucket: "netroar-to-do-web.firebasestorage.app",
-          messagingSenderId: "92413755790",
-          appId: "1:92413755790:web:c50f156fc1bd1ad27d24df"
-        };
-        const app = !getApps().length ? initializeApp(firebaseConfig) : getApps()[0];
-        const auth = getAuth(app);
-        onAuthStateChanged(auth, (fbUser) => {
-          if (fbUser) {
-            const payload = {
-              displayName: fbUser.displayName || (fbUser.email ? fbUser.email.split('@')[0] : 'User'),
-              email: fbUser.email || '',
-              photoURL: fbUser.photoURL || '',
-              uid: fbUser.uid
-            };
-            localStorage.setItem('netroar_auth_user', JSON.stringify(payload));
-            syncBottomAuthDock(payload);
-          } else {
-            const adminToken = sessionStorage.getItem('netroar_admin_token') || localStorage.getItem('netroar_admin_token');
-            if (!adminToken) {
-              localStorage.removeItem('netroar_auth_user');
-              syncBottomAuthDock(null);
-            }
-          }
+    fetch('/api/firebase-config')
+      .then(res => (res.ok ? res.json() : null))
+      .then(cfgRes => {
+        if (!cfgRes?.configured || !cfgRes?.config?.apiKey) return;
+        return import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js').then(({ initializeApp, getApps }) => {
+          return import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js').then(({ getAuth, onAuthStateChanged }) => {
+            const app = !getApps().length ? initializeApp(cfgRes.config) : getApps()[0];
+            const auth = getAuth(app);
+            onAuthStateChanged(auth, (fbUser) => {
+              if (fbUser) {
+                const payload = {
+                  displayName: fbUser.displayName || (fbUser.email ? fbUser.email.split('@')[0] : 'User'),
+                  email: fbUser.email || '',
+                  photoURL: fbUser.photoURL || '',
+                  uid: fbUser.uid
+                };
+                localStorage.setItem('netroar_auth_user', JSON.stringify(payload));
+                syncBottomAuthDock(payload);
+              } else {
+                const adminToken = sessionStorage.getItem('netroar_admin_token') || localStorage.getItem('netroar_admin_token');
+                if (!adminToken) {
+                  localStorage.removeItem('netroar_auth_user');
+                  syncBottomAuthDock(null);
+                }
+              }
+            });
+          });
         });
-      }).catch(() => {});
-    }).catch(() => {});
+      })
+      .catch(() => {});
   }
 }
 
@@ -550,6 +548,37 @@ async function initMinimalAppsGrid() {
           }
         });
       });
+
+      // Wire Category Filter Chips
+      const filterChips = document.querySelectorAll('.app-filter-chip');
+      if (filterChips.length > 0) {
+        filterChips.forEach(chip => {
+          chip.addEventListener('click', () => {
+            filterChips.forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+            const filter = chip.getAttribute('data-filter') || 'all';
+            const cards = grid.querySelectorAll('.app-minimal-card');
+            cards.forEach(card => {
+              const cardText = (card.textContent || '').toLowerCase();
+              if (filter === 'all') {
+                card.style.display = '';
+              } else if (filter === 'live' && (cardText.includes('taskflow') || cardText.includes('live'))) {
+                card.style.display = '';
+              } else if (filter === 'productivity' && (cardText.includes('productivity') || cardText.includes('taskflow'))) {
+                card.style.display = '';
+              } else if (filter === 'dev') {
+                if (cardText.includes('dev') || cardText.includes('veil')) {
+                  card.style.display = '';
+                } else {
+                  card.style.display = 'none';
+                }
+              } else {
+                card.style.display = '';
+              }
+            });
+          });
+        });
+      }
     }
   } catch (err) {
     console.warn('Using static minimal grid card');
@@ -979,12 +1008,17 @@ function initTelemetryClock() {
 // ==========================================================================
 // 4. FLAGSHIP CONSOLE SHOWCASE (NETROAR TASKFLOW)
 // ==========================================================================
+let appScreenshotsWindows = [];
+let appScreenshotsAndroid = [];
+
 async function initFlagshipConsole() {
   const iconAnchor = document.getElementById('teleport-icon-link');
   const titleAnchor = document.getElementById('teleport-title-link');
   const prevBtn = document.getElementById('btn-bay-prev');
   const nextBtn = document.getElementById('btn-bay-next');
   const stage = document.getElementById('viewport-stage');
+  const btnPlatformWin = document.getElementById('btn-platform-windows');
+  const btnPlatformDroid = document.getElementById('btn-platform-android');
 
   // Load app data from database
   try {
@@ -1015,6 +1049,41 @@ async function initFlagshipConsole() {
   if (titleAnchor) {
     titleAnchor.href = OFFICIAL_TASKFLOW_URL;
     titleAnchor.addEventListener('click', handleTeleport);
+  }
+
+  // Platform Segmented Switcher Controls (Windows vs Android)
+  if (btnPlatformWin) {
+    btnPlatformWin.addEventListener('click', (e) => {
+      e.stopPropagation();
+      btnPlatformWin.classList.add('active');
+      btnPlatformWin.setAttribute('aria-selected', 'true');
+      if (btnPlatformDroid) {
+        btnPlatformDroid.classList.remove('active');
+        btnPlatformDroid.setAttribute('aria-selected', 'false');
+      }
+      // Strictly isolate Windows screenshots only
+      screenshotData = appScreenshotsWindows.length > 0 ? [...appScreenshotsWindows] : [...defaultWindowsScreenshots];
+      currentScreenshotIndex = 0;
+      playSlideSound();
+      renderActiveFrame();
+    });
+  }
+
+  if (btnPlatformDroid) {
+    btnPlatformDroid.addEventListener('click', (e) => {
+      e.stopPropagation();
+      btnPlatformDroid.classList.add('active');
+      btnPlatformDroid.setAttribute('aria-selected', 'true');
+      if (btnPlatformWin) {
+        btnPlatformWin.classList.remove('active');
+        btnPlatformWin.setAttribute('aria-selected', 'false');
+      }
+      // Strictly isolate Android companion screenshots only
+      screenshotData = appScreenshotsAndroid.length > 0 ? [...appScreenshotsAndroid] : [...defaultAndroidScreenshots];
+      currentScreenshotIndex = 0;
+      playSlideSound();
+      renderActiveFrame();
+    });
   }
 
   // Next / Previous Navigation Arrows
@@ -1060,39 +1129,66 @@ async function initFlagshipConsole() {
   }
 }
 
+const defaultWindowsScreenshots = [
+  { src: '/assets/screenshots/01_Desktop_Overview.png', title: 'Desktop Cyber Matrix & HUD', platform: 'Windows Desktop' },
+  { src: '/assets/screenshots/02_Global_Shortcut_Shift_Esc.png', title: 'Global Quick Summon (Shift+Esc)', platform: 'Windows Desktop' },
+  { src: '/assets/screenshots/04_Live_Countdown_Timers.png', title: 'Real-Time Precision Countdown Sprints', platform: 'Windows Desktop' },
+  { src: '/assets/screenshots/05_RPG_Gamification_Engine.png', title: 'RPG Level Progression & Rewards Engine', platform: 'Windows Desktop' }
+];
+
+const defaultAndroidScreenshots = [
+  { src: '/assets/screenshots/android/01_Hero_Gamified_Task_Manager.png', title: 'Android Companion Task Hub', platform: 'Android Mobile' },
+  { src: '/assets/screenshots/android/02_Real_Time_Countdown_Timers.png', title: 'Mobile Live Focus Timers', platform: 'Android Mobile' },
+  { src: '/assets/screenshots/android/07_RPG_Accountability_And_History.png', title: 'RPG Accountability Log', platform: 'Android Mobile' }
+];
+
 function buildScreenshotArray(app) {
   const ua = navigator.userAgent || '';
   const isAndroid = /android/i.test(ua);
 
-  const winScreens = (app.screenshots?.windows || []).map(s => ({
+  appScreenshotsWindows = (app.screenshots?.windows || []).map(s => ({
     ...s,
     platform: 'Windows Desktop'
   }));
-  const droidScreens = (app.screenshots?.android || []).map(s => ({
+  appScreenshotsAndroid = (app.screenshots?.android || []).map(s => ({
     ...s,
     platform: 'Android Mobile'
   }));
 
+  const btnWin = document.getElementById('btn-platform-windows');
+  const btnDroid = document.getElementById('btn-platform-android');
+
   if (isAndroid) {
-    screenshotData = [...droidScreens, ...winScreens];
+    // Strictly isolate Android Companion images
+    screenshotData = appScreenshotsAndroid.length > 0 ? [...appScreenshotsAndroid] : [...defaultAndroidScreenshots];
+    if (btnDroid) {
+      btnDroid.classList.add('active');
+      btnDroid.setAttribute('aria-selected', 'true');
+    }
+    if (btnWin) {
+      btnWin.classList.remove('active');
+      btnWin.setAttribute('aria-selected', 'false');
+    }
   } else {
-    screenshotData = [...winScreens, ...droidScreens];
+    // Strictly isolate Windows Desktop images
+    screenshotData = appScreenshotsWindows.length > 0 ? [...appScreenshotsWindows] : [...defaultWindowsScreenshots];
+    if (btnWin) {
+      btnWin.classList.add('active');
+      btnWin.setAttribute('aria-selected', 'true');
+    }
+    if (btnDroid) {
+      btnDroid.classList.remove('active');
+      btnDroid.setAttribute('aria-selected', 'false');
+    }
   }
 
-  if (screenshotData.length === 0) buildDefaultScreenshotArray();
   currentScreenshotIndex = 0;
 }
 
 function buildDefaultScreenshotArray() {
-  screenshotData = [
-    { src: '/assets/screenshots/01_Desktop_Overview.png', title: 'Desktop Cyber Matrix & HUD', platform: 'Windows Desktop' },
-    { src: '/assets/screenshots/02_Global_Shortcut_Shift_Esc.png', title: 'Global Quick Summon (Shift+Esc)', platform: 'Windows Desktop' },
-    { src: '/assets/screenshots/04_Live_Countdown_Timers.png', title: 'Real-Time Precision Countdown Sprints', platform: 'Windows Desktop' },
-    { src: '/assets/screenshots/05_RPG_Gamification_Engine.png', title: 'RPG Level Progression & Rewards Engine', platform: 'Windows Desktop' },
-    { src: '/assets/screenshots/android/01_Hero_Gamified_Task_Manager.png', title: 'Android Companion Task Hub', platform: 'Android Mobile' },
-    { src: '/assets/screenshots/android/02_Real_Time_Countdown_Timers.png', title: 'Mobile Live Focus Timers', platform: 'Android Mobile' },
-    { src: '/assets/screenshots/android/07_RPG_Accountability_And_History.png', title: 'RPG Accountability Log', platform: 'Android Mobile' }
-  ];
+  const ua = navigator.userAgent || '';
+  const isAndroid = /android/i.test(ua);
+  screenshotData = isAndroid ? [...defaultAndroidScreenshots] : [...defaultWindowsScreenshots];
 }
 
 function renderActiveFrame() {
@@ -1288,11 +1384,20 @@ function initScrollEngine() {
         if (homeNav && (window.location.pathname === '/' || window.location.pathname.endsWith('index.html'))) {
           const activePageDisplay = document.getElementById('telemetry-active-page-name');
           const navLinks = [homeNav, philosophyNav, newswireNav, aboutNav].filter(Boolean);
+          const mbarHome = document.getElementById('mbar-home');
+          const mbarVision = document.getElementById('mbar-vision');
+          const mbarNews = document.getElementById('mbar-news');
+          const mbarLinks = [mbarHome, mbarVision, mbarNews].filter(Boolean);
 
-          function setNavActive(targetEl, title) {
+          function setNavActive(targetEl, title, targetMbar) {
             navLinks.forEach(link => link.classList.remove('active'));
             if (targetEl) targetEl.classList.add('active');
             if (activePageDisplay) activePageDisplay.textContent = title;
+
+            if (mbarLinks.length > 0) {
+              mbarLinks.forEach(item => item.classList.remove('active'));
+              if (targetMbar) targetMbar.classList.add('active');
+            }
           }
 
           const aboutRect = aboutSection ? aboutSection.getBoundingClientRect() : null;
@@ -1300,13 +1405,13 @@ function initScrollEngine() {
           const philosophyRect = philosophySection ? philosophySection.getBoundingClientRect() : null;
 
           if (aboutRect && aboutRect.top <= 250 && aboutRect.bottom >= 120) {
-            setNavActive(aboutNav, 'ABOUT');
+            setNavActive(aboutNav, 'ABOUT', mbarVision);
           } else if (chroniclesRect && chroniclesRect.top <= 250 && chroniclesRect.bottom >= 120) {
-            setNavActive(newswireNav, 'NEWSWIRE');
+            setNavActive(newswireNav, 'NEWSWIRE', mbarNews);
           } else if (philosophyRect && philosophyRect.top <= 250 && philosophyRect.bottom >= 120) {
-            setNavActive(philosophyNav, 'PHILOSOPHY');
+            setNavActive(philosophyNav, 'PHILOSOPHY', mbarVision);
           } else if (scrollTop < 420) {
-            setNavActive(homeNav, 'HOME');
+            setNavActive(homeNav, 'HOME', mbarHome);
           }
         }
 
@@ -1461,10 +1566,18 @@ function initSpatialScrollEffects() {
 // 10. UNIFIED THEME ENGINE (DESKTOP & ANDROID MOBILE)
 // ==========================================================================
 function initThemeEngine() {
+  const ua = navigator.userAgent || '';
+  const pf = navigator.platform || '';
+  const isAndroid = /android/i.test(ua);
+  const isWindows = /windows|win32|win64/i.test(ua) || /win/i.test(pf);
+  if (!document.documentElement.getAttribute('data-os')) {
+    document.documentElement.setAttribute('data-os', isAndroid ? 'android' : (isWindows ? 'windows' : 'desktop'));
+  }
+
   function getPreferredTheme() {
     const saved = localStorage.getItem('netroar-theme') || localStorage.getItem('netroar_theme');
     if (saved) return saved;
-    return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    return isAndroid ? 'light' : 'dark';
   }
 
   function applyTheme(theme, notify = false) {
@@ -1485,7 +1598,11 @@ function initThemeEngine() {
     toggleButtons.forEach(btn => {
       const icon = btn.querySelector('.theme-toggle-icon');
       const label = btn.querySelector('.theme-toggle-label');
-      if (icon) icon.textContent = theme === 'light' ? '☀️' : '🌙';
+      if (icon) {
+        icon.innerHTML = theme === 'light'
+          ? '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
+          : '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      }
       if (label) label.textContent = theme === 'light' ? 'LIGHT' : 'DARK';
     });
 

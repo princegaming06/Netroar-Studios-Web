@@ -23,15 +23,6 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 // 1. Firebase Configuration from Netroar To Do Web
-const firebaseConfig = {
-  apiKey: "AIzaSyD4l_2GeTiD0DsZOAI0EOjjmwglX93GzZA",
-  authDomain: "netroar-to-do-web.firebaseapp.com",
-  projectId: "netroar-to-do-web",
-  storageBucket: "netroar-to-do-web.firebasestorage.app",
-  messagingSenderId: "92413755790",
-  appId: "1:92413755790:web:c50f156fc1bd1ad27d24df",
-  measurementId: "G-022F0VE5E8"
-};
 
 const ADMIN_EMAILS = [
   'princegaming5555@netroar.dev',
